@@ -1,93 +1,79 @@
-# Beruházási döntéstámogató rendszer
+# Ipar 4.0 alapú beruházási döntéstámogató rendszer
 
 ## A projekt célja
 
-A projekt célja egy Ipar 4.0 alapú digitalizációs
-beruházás gazdasági megtérülésének vizsgálata
-egy szimulált gyártóüzem segítségével.
+A projekt célja egy olyan beruházási döntéstámogató rendszer kialakítása, amely egy szimulált gyártóüzem működési adatai alapján vizsgálja egy technológiai beruházás gazdasági megtérülését. A rendszer MQTT-kommunikáció segítségével továbbítja és dolgozza fel a szimulációs adatokat.
 
-A rendszer öt gép működését, meghibásodását és
-állásidejét szimulálja. Az adatokat MQTT-protokollon
-keresztül továbbítja a gazdasági elemző modulnak.
+## A rendszer fő funkciói
 
-## A rendszer funkciói
+- Öt ipari gép működésének és meghibásodásainak szimulációja.
+- Beruházás előtti és utáni gépállásidő összehasonlítása.
+- MQTT-alapú adatkommunikáció.
+- Éves nettó megtakarítás számítása.
+- Megtérülési idő és nettó jelenérték (NPV) meghatározása.
+- Beruházási költségek részletes elemzése.
+- Érzékenységvizsgálat módosítható gazdasági paraméterekkel.
+- Ötéves pénzügyi előrejelzés.
+- Grafikus adatmegjelenítés.
+- CSV-alapú adatnaplózás és exportálás.
 
-- Gyártóüzem szimulációja
-- MQTT-alapú adatkommunikáció
-- Gépállásidők összehasonlítása
-- Beruházási költségek meghatározása
-- Éves nettó megtakarítás számítása
-- Megtérülési idő számítása
-- Nettó jelenérték számítása
-- Érzékenységvizsgálat
-- Minimálisan szükséges javulás meghatározása
-- Adatátviteli késleltetés mérése
-- Automatikus CSV-naplózás
-- Grafikus eredménymegjelenítés
+## A grafikus felület menüpontjai
 
-## Szükséges programok
+- **Áttekintés:** a legfontosabb gazdasági mutatók.
+- **Üzemi adatok:** meghibásodások, gépállásidők és teljesítményjavulás.
+- **Gazdasági eredmények:** pénzügyi mutatók és diagramok.
+- **Érzékenységvizsgálat:** különböző beruházási forgatókönyvek vizsgálata.
+- **Mérési napló:** korábbi szimulációs eredmények megtekintése és exportálása.
 
-- Python 3.13
+## Felhasznált technológiák
+
+- Python
+- CustomTkinter
+- Matplotlib
+- MQTT
 - Mosquitto MQTT Broker
 - Paho MQTT
-- Matplotlib
-- Tkinter
+- JSON
+- CSV
 
-## Függőségek telepítése
+## A projekt fájljai
 
-```bash
-py -m pip install paho-mqtt matplotlib
-```
+| Fájl | Feladat |
+|---|---|
+| dashboard.py | Grafikus felület és gazdasági számítások |
+| szimulacio.py | Gyártóüzemi szimuláció |
+| publisher.py | MQTT-adatok küldése |
+| subscriber.py | MQTT-adatok fogadása |
+| erzekenyseg.py | Érzékenységvizsgálat |
+| koltsegek.py | Beruházási költségek |
+| naplozas.py | Mérési adatok mentése |
+| meresi_naplo.csv | Rögzített mérési eredmények |
+| requirements.txt | Szükséges Python-csomagok |
 
-## MQTT-beállítások
+## Telepítés és futtatás
 
-- Broker: localhost
+A szükséges Python-csomagok telepítése:
+
+`pip install -r requirements.txt`
+
+A program futtatásához telepített és működő Mosquitto MQTT Broker szükséges.
+
+MQTT-kapcsolat beállításai:
+
+- Szerver: localhost
 - Port: 1883
 - Topic: gyar/beruhazas
 
-## A rendszer indítása
+A grafikus felület indítása az első terminálban:
 
-1. A Mosquitto MQTT Broker elindítása.
-2. A projektmappa megnyitása.
-3. Az első terminálban:
+`py dashboard.py`
 
-```bash
-py dashboard.py
-```
+A szimuláció indítása a második terminálban:
 
-4. A második terminálban:
+`py publisher.py`
 
-```bash
-py publisher.py
-```
+## Összegzés
 
-A grafikus felület automatikusan megjeleníti
-a beérkező adatokat és a gazdasági eredményeket.
+A rendszer segítségével megvizsgálható, hogy egy Ipar 4.0 technológiai beruházás milyen hatással lehet a gyártóüzem működésére és gazdasági eredményeire. A módosítható paraméterek és a grafikus megjelenítés támogatják a beruházási döntések előkészítését.
 
-## Fájlok szerepe
-
-- szimulacio.py – gyártóüzem szimulációja
-- publisher.py – adatok publikálása
-- subscriber.py – adatok fogadása és feldolgozása
-- dashboard.py – grafikus kezelőfelület
-- erzekenyseg.py – érzékenységvizsgálat
-- koltsegek.py – beruházási költségek
-- naplozas.py – mérési eredmények mentése
-- meresi_naplo.csv – mérési napló
-
-## A rendszer tesztelése
-
-A tesztelés során ellenőrzésre került az
-MQTT-kommunikáció, a gazdasági számítások,
-a határértékek és a hibás bemeneti adatok kezelése.
-
-## A modell korlátai
-
-A gyártóüzem működése szimulált adatokon alapul.
-A beruházási költségek és a gazdasági paraméterek
-feltételezett értékek, nem valós üzemi adatok.
-
-## Felhasználási cél
-
-A rendszer egyetemi gyakorlati feladat keretében
-készült, oktatási és demonstrációs célból.
+A projekt oktatási célból készült, szimulált üzemi adatok felhasználásával.
