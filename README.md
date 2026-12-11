@@ -1,116 +1,248 @@
-# Ipar 4.0 alapú beruházási döntéstámogató rendszer
 
-## A projekt célja
+# Ipar 4.0 – Beruházási döntéstámogató rendszer
 
-A projekt célja egy olyan beruházási döntéstámogató rendszer kialakítása, amely egy szimulált gyártóüzem működési adatai alapján vizsgálja egy technológiai beruházás gazdasági megtérülését. A rendszer MQTT-kommunikáció segítségével továbbítja és dolgozza fel a szimulációs adatokat.
+## A projekt bemutatása
 
-## A rendszer fő funkciói
+A projekt célja egy Ipar 4.0 alapú beruházási döntéstámogató rendszer megvalósítása, amely szimulált üzemi adatok alapján értékeli egy technológiai beruházás gazdaságosságát.
 
-- Öt ipari gép működésének és meghibásodásainak szimulációja.
-- Beruházás előtti és utáni gépállásidő összehasonlítása.
-- MQTT-alapú adatkommunikáció.
-- Éves nettó megtakarítás számítása.
-- Megtérülési idő és nettó jelenérték (NPV) meghatározása.
-- Beruházási költségek részletes elemzése.
-- Érzékenységvizsgálat módosítható gazdasági paraméterekkel.
-- Ötéves pénzügyi előrejelzés.
-- Grafikus adatmegjelenítés.
-- CSV-alapú adatnaplózás és exportálás.
+A rendszer Python nyelven készült, MQTT-kommunikációt alkalmaz, és grafikus felületen jeleníti meg az üzemi és gazdasági eredményeket.
 
-## A grafikus felület menüpontjai
+## Főbb funkciók
 
-- **Áttekintés:** a legfontosabb gazdasági mutatók.
-- **Üzemi adatok:** meghibásodások, gépállásidők és teljesítményjavulás.
-- **Gazdasági eredmények:** pénzügyi mutatók és diagramok.
-- **Érzékenységvizsgálat:** különböző beruházási forgatókönyvek vizsgálata.
-- **Mérési napló:** korábbi szimulációs eredmények megtekintése és exportálása.
+- Gépek működésének és meghibásodásainak szimulációja
+- Beruházás előtti és utáni üzemi állapot összehasonlítása
+- Valós idejű MQTT-kommunikáció
+- Megtérülési idő számítása
+- Nettó jelenérték (NPV) számítása
+- Érzékenységvizsgálat
+- Automatikus CSV-naplózás
+- Statisztikai modellvizsgálat
+- Automatizált tesztelés
+- Grafikus döntéstámogató felület
 
-## Felhasznált technológiák
+## Alkalmazott technológiák
 
 - Python
+- MQTT
+- Eclipse Mosquitto
+- Eclipse Paho MQTT
 - CustomTkinter
 - Matplotlib
-- MQTT
-- Mosquitto MQTT Broker
-- Paho MQTT
-- JSON
+- SciPy
 - CSV
+- unittest
 
-## A projekt fájljai
+## Szimulációs modell
 
-| Fájl | Feladat |
+A rendszer öt gép működését szimulálja, havi 22 munkanappal és napi 8 órás munkaidővel.
+
+A beruházás előtti és utáni állapot eltérő meghibásodási és javítási paraméterekkel kerül modellezésre.
+
+Az állásidő-csökkenés nem előre rögzített százalékos érték, hanem a szimuláció eredményeként kerül meghatározásra.
+
+A véletlenszám-magok alkalmazásával a szimuláció eredményei reprodukálhatók.
+
+## Gazdasági paraméterek
+
+| Megnevezés | Érték |
+|---|---:|
+| Hardverköltség | 400 000 Ft |
+| Szoftverköltség | 250 000 Ft |
+| Integráció | 250 000 Ft |
+| Betanítás | 100 000 Ft |
+| Teljes beruházási költség | 1 000 000 Ft |
+| Éves üzemeltetési költség | 100 000 Ft |
+| Óránkénti veszteség | 5 000 Ft |
+| Diszkontráta | 8% |
+| Vizsgálati időtáv | 5 év |
+
+## MQTT-kommunikáció
+
+A rendszer négy MQTT-témakört alkalmaz.
+
+| Témakör | Funkció |
 |---|---|
-| dashboard.py | Grafikus felület és gazdasági számítások |
-| szimulacio.py | Gyártóüzemi szimuláció |
-| publisher.py | MQTT-adatok küldése |
-| subscriber.py | MQTT-adatok fogadása |
-| erzekenyseg.py | Érzékenységvizsgálat |
-| koltsegek.py | Beruházási költségek |
-| naplozas.py | Mérési adatok mentése |
-| meresi_naplo.csv | Rögzített mérési eredmények |
-| requirements.txt | Szükséges Python-csomagok |
+| gyar/beruhazas | Összesített üzemi és gazdasági adatok |
+| gyar/uzem/elotte | Beruházás előtti üzemi adatok |
+| gyar/uzem/utana | Beruházás utáni üzemi adatok |
+| gyar/statusz | Publisher működési állapota |
 
-## Telepítés és futtatás
+A kommunikáció további funkciói:
 
-A szükséges Python-csomagok telepítése:
+- QoS 1 szolgáltatási szint
+- Automatikus újracsatlakozás
+- Last Will üzenet
+- Online és offline állapotjelzés
+- Egyedi futtatási és üzenetazonosítók
+- Modellverzió nyilvántartása
+- Ismétlődő üzenetek kiszűrése
+- Beérkező adatok ellenőrzése
+- Adatátviteli késleltetés mérése
 
-`pip install -r requirements.txt`
+## Statisztikai modellvizsgálat
 
-A program futtatásához telepített és működő Mosquitto MQTT Broker szükséges.
+A statisztikai vizsgálat 1000 különálló szimulációs ismétlésen alapul, rögzített kiindulási véletlenszám-mag alkalmazásával.
 
-MQTT-kapcsolat beállításai:
+A vizsgálat tartalmazza:
 
-- Szerver: localhost
-- Port: 1883
-- Topic: gyar/beruhazas
-
-A grafikus felület indítása az első terminálban:
-
-`py dashboard.py`
-
-A szimuláció indítása a második terminálban:
-
-`py publisher.py`
-
-## Összegzés
-
-A rendszer segítségével megvizsgálható, hogy egy Ipar 4.0 technológiai beruházás milyen hatással lehet a gyártóüzem működésére és gazdasági eredményeire. A módosítható paraméterek és a grafikus megjelenítés támogatják a beruházási döntések előkészítését.
-
-A projekt oktatási célból készült, szimulált üzemi adatok felhasználásával.
-
-## Statisztikai validálás
-
-A szimulációs eredmények statisztikai értékelését a
-`statisztika.py` program végzi a `meresi_naplo.csv`
-fájlban tárolt adatok alapján.
-
-A vizsgálat tartalma:
-
-- Átlag, medián és szórás
-- Minimum- és maximumértékek
-- Százalékos állásidő-csökkenés
-- 95%-os konfidenciaintervallum
+- Leíró statisztikai mutatók
 - Páros t-próba
-- Adatminőség és ismétlődések ellenőrzése
+- 95%-os konfidenciaintervallum
+- Kontrollvizsgálat
+- Elméleti referencia ellenőrzése
+- Gazdasági kockázatelemzés
 
-### A statisztikai program futtatása
+### Statisztikai eredmények
 
-A szükséges könyvtárak telepítése:
+| Mutató | Eredmény |
+|---|---:|
+| Szimulációs ismétlések száma | 1000 |
+| Véletlenszám-mag | 2026 |
+| Elméleti referenciaérték | 26,4 óra |
+| Referencia relatív eltérése | 0,12% |
+| Referencia 95%-os konfidenciaintervalluma | 26,05–26,68 óra |
+| Átlagos NPV | 3 898 380 Ft |
+| Minimum NPV | -3 632 698 Ft |
+| Maximum NPV | 13 235 677 Ft |
+| Negatív NPV aránya | 7,50% |
+| Állásidő-növekedés aránya | 2,40% |
+
+Az eredmények a választott szimulációs feltételezések mellett értelmezhetők, és nem tekinthetők valós üzemi hatékonyságot igazoló méréseknek.
+
+## Automatizált tesztelés
+
+A rendszerhez 20 sikeresen lefuttatott automatizált egységteszt készült.
+
+| Tesztelési terület | Sikeres tesztek |
+|---|---:|
+| Szimuláció | 7/7 |
+| Gazdasági számítások | 4/4 |
+| MQTT-adatfeldolgozás | 9/9 |
+| Összesen | 20/20 |
+
+A rendszer külön MQTT-integrációs tesztprogramot is tartalmaz, amely a négy témakör közötti tényleges adatátvitelt és az üzenetek konzisztenciáját ellenőrzi.
+
+## Projektfájlok
+
+| Fájl | Funkció |
+|---|---|
+| szimulacio.py | Üzemi folyamatok szimulációja |
+| publisher.py | MQTT-adatküldés |
+| subscriber.py | MQTT-adatfogadás és feldolgozás |
+| dashboard.py | Grafikus felhasználói felület |
+| koltsegek.py | Gazdasági paraméterek |
+| erzekenyseg.py | Érzékenységvizsgálat |
+| naplozas.py | Mérési adatok naplózása |
+| statisztika.py | Statisztikai modellvizsgálat |
+| test_rendszer.py | Automatizált egységtesztek |
+| test_mqtt_integracio.py | MQTT-integrációs teszt |
+| meresi_naplo.csv | Korábbi modell mérési eredményei |
+| meresi_naplo_v2.csv | Új modell mérési eredményei |
+| statisztikai_eredmenyek_v2.csv | Statisztikai vizsgálat eredményei |
+| requirements.txt | Szükséges Python-könyvtárak |
+
+## Telepítés
+
+A rendszer futtatásához Python és Eclipse Mosquitto szükséges.
+
+A szükséges Python-könyvtárak telepítése:
 
 ```powershell
 py -m pip install -r requirements.txt
 ```
 
-A statisztikai vizsgálat indítása:
+## A rendszer indítása
+
+Az MQTT-brokernek a localhost 1883-as portján kell működnie.
+
+Első terminál:
+
+```powershell
+py dashboard.py
+```
+
+Második terminál:
+
+```powershell
+py publisher.py
+```
+
+A konzolos adatfogadó külön is futtatható:
+
+```powershell
+py subscriber.py
+```
+
+## Statisztikai vizsgálat futtatása
 
 ```powershell
 py statisztika.py
 ```
 
-Az eredmények a terminálban jelennek meg.
-A vizsgálathoz nem szükséges az MQTT-broker,
-a publisher vagy a dashboard futtatása.
+## Automatizált tesztek futtatása
 
-A statisztikai eredmények szimulált adatokon alapulnak.
-A páros t-próba értelmezése a mérési párok
-függetlenségének feltételezésével történik.
+```powershell
+py test_rendszer.py
+```
+
+MQTT-integrációs teszt:
+
+```powershell
+py test_mqtt_integracio.py
+```
+
+Az integrációs teszt futtatásához működő MQTT-broker szükséges. A többi alkalmazás ne fusson a teszt alatt.
+
+## Rendszertervezési diagramok
+
+![Rendszerarchitektúra](diagrams/architektura.png)
+
+![Use Case diagram](diagrams/use_case.png)
+
+![Adatfolyamdiagram](diagrams/adatfolyam.png)
+
+## Grafikus felület
+
+### Áttekintés
+
+![Áttekintés](screenshots/attekintes.png)
+
+### Üzemi adatok
+
+![Üzemi adatok](screenshots/uzemi_adatok.png)
+
+### Gazdasági eredmények
+
+![Gazdasági eredmények](screenshots/gazdasagi_eredmenyek.png)
+
+### Pénzügyi előrejelzés
+
+![Pénzügyi előrejelzés](screenshots/penzugyi_elorejelzes.png)
+
+### Mérési napló
+
+![Mérési napló](screenshots/meresi_naplo.png)
+
+### Érzékenységvizsgálat
+
+![Paraméterek](screenshots/erzekenyseg_parameterek.png)
+
+![Kedvező eset](screenshots/erzekenyseg_kedvezo.png)
+
+![Kedvezőtlen eset](screenshots/erzekenyseg_kedvezotlen.png)
+
+## A rendszer korlátai
+
+A rendszer szimulált üzemi adatokon alapul. A beruházás utáni működési paraméterek feltételezések, amelyek valós üzemi mérésekkel további ellenőrzést igényelnek.
+
+A statisztikai vizsgálat a modell működésének és eredményeinek ellenőrzésére szolgál.
+
+## Készítő
+
+Somorjai Kata
+
+Széchenyi István Egyetem
+
+Gazdaságinformatikus BSc
+
+2026
