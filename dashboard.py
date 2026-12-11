@@ -552,7 +552,7 @@ ctk.CTkButton(
 naplo = oldal_letrehozasa(
     "Mérési napló", "A korábbi szimulációs eredmények és mentett mérések"
 )
-naplo_utvonal = os.path.join(os.path.dirname(os.path.abspath(__file__)), "meresi_naplo.csv")
+naplo_utvonal = os.path.join(os.path.dirname(os.path.abspath(__file__)), "meresi_naplo_v2.csv")
 
 naplo_info = ctk.CTkFrame(naplo, fg_color="#EFF6FF", corner_radius=12)
 naplo_info.pack(fill="x", pady=(0, 12))
@@ -571,7 +571,7 @@ def naplo_export():
     if not os.path.isfile(naplo_utvonal):
         messagebox.showinfo("Tájékoztatás", "Még nincs mérési napló.", parent=ablak)
         return
-    cel = filedialog.asksaveasfilename(parent=ablak, defaultextension=".csv", filetypes=[("CSV-fájl", "*.csv")], initialfile="meresi_naplo_export.csv")
+    cel = filedialog.asksaveasfilename(parent=ablak, defaultextension=".csv", filetypes=[("CSV-fájl", "*.csv")], initialfile="_export.csv")
     if not cel:
         return
     try:
@@ -602,7 +602,7 @@ tabla.configure(yscrollcommand=fuggoleges.set, xscrollcommand=vizszintes.set)
 tabla.grid(row=0, column=0, sticky="nsew", padx=(8, 0), pady=(8, 0))
 fuggoleges.grid(row=0, column=1, sticky="ns", pady=(8, 0))
 vizszintes.grid(row=1, column=0, sticky="ew", padx=(8, 0), pady=(0, 8))
-ctk.CTkLabel(naplo, text="Forrás: meresi_naplo.csv • A táblázat a legutóbbi 500 mérést mutatja.", text_color=SZURKE, font=("Segoe UI", 11)).pack(anchor="w")
+ctk.CTkLabel(naplo, text="Forrás: .csv • A táblázat a legutóbbi 500 mérést mutatja.", text_color=SZURKE, font=("Segoe UI", 11)).pack(anchor="w")
 
 def naplo_betoltese():
     try:
