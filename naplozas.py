@@ -3,7 +3,10 @@ import csv
 import os
 from datetime import datetime
 
-FAJLNEV = "meresi_naplo.csv"
+FAJLNEV = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "meresi_naplo_v2.csv"
+)
 
 
 def naplozas(adatok, eves_netto, npv, megterules):
@@ -23,12 +26,17 @@ def naplozas(adatok, eves_netto, npv, megterules):
         if uj_fajl:
             iro.writerow([
                 "Mérés időpontja",
+                "Futtatás azonosítója",
+                "Üzenet azonosítója",
+                "Modell verziója",
                 "Szimulált hónap",
                 "Gépek száma",
-                "Meghibásodások száma",
+                "Meghibásodások előtte",
+                "Meghibásodások utána",
                 "Állásidő előtte (óra)",
                 "Állásidő utána (óra)",
                 "Megtakarított idő (óra)",
+                "Állásidő-csökkenés (%)",
                 "Havi bruttó megtakarítás (Ft)",
                 "Éves nettó megtakarítás (Ft)",
                 "Megtérülési idő (hónap)",
@@ -39,12 +47,17 @@ def naplozas(adatok, eves_netto, npv, megterules):
 
         iro.writerow([
             datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            adatok["futas_id"],
+            adatok["uzenet_id"],
+            adatok["modell_verzio"],
             adatok["honap"],
             adatok["gepek_szama"],
-            adatok["meghibasodasok"],
+            adatok["meghibasodasok_elotte"],
+            adatok["meghibasodasok_utana"],
             adatok["allasido_elotte"],
             adatok["allasido_utana"],
             adatok["megtakaritott_ido"],
+            adatok["tenyleges_javulas"],
             adatok["havi_megtakaritas"],
             round(eves_netto, 2),
             round(megterules, 2)

@@ -4,20 +4,37 @@ import random
 GEPEK_SZAMA = 5
 MUNKANAPOK = 22
 NAPI_MUNKAIDO = 8
-MEGHIBASODASI_ESELY = 0.03
 ORANKENTI_VESZTESEG = 5000
-TELJESITMENYJAVULAS = 50
+
+# Beruházás előtti paraméterek
+MEGHIBASODASI_ESELY = 0.03
+JAVITASI_IDO_MIN = 1
+JAVITASI_IDO_MAX = 3
+
+# Beruházás utáni paraméterek
+MEGHIBASODASI_ESELY_UTANA = 0.02
+JAVITASI_IDO_MIN_UTANA = 1
+JAVITASI_IDO_MAX_UTANA = 2
 
 random.seed(42)
 
 
-def szimulacio(javulas=TELJESITMENYJAVULAS):
+def uzemi_szimulacio(
+    meghibasodasi_esely,
+    javitasi_min,
+    javitasi_max,
+    rng=None
+):
+    if not 0 <= meghibasodasi_esely <= 1:
+        raise ValueError("Érvénytelen meghibásodási esély.")
 
-    if not 0 <= javulas <= 100:
-        raise ValueError("A javulás 0 és 100 közötti lehet.")
+    if not 0 < javitasi_min <= javitasi_max:
+        raise ValueError("Érvénytelen javítási idő.")
 
-    allasido_elotte = 0
-    allasido_utana = 0
+    if rng is None:
+        rng = random
+
+    allasido = 0
     meghibasodasok = 0
 
     for gep in range(GEPEK_SZAMA):
@@ -25,27 +42,55 @@ def szimulacio(javulas=TELJESITMENYJAVULAS):
             ora = 0
 
             while ora < NAPI_MUNKAIDO:
-                if random.random() < MEGHIBASODASI_ESELY:
+
+                if rng.random() < meghibasodasi_esely:
+
                     meghibasodasok += 1
 
-                    javitasi_ido = random.uniform(1, 3)
+                    javitasi_ido = rng.uniform(
+                        javitasi_min,
+                        javitasi_max
+                    )
+
                     hatralevo = NAPI_MUNKAIDO - ora
 
-                    elotte = min(javitasi_ido, hatralevo)
-
-                    utana = min(
-                        javitasi_ido * (1 - javulas / 100),
+                    kieses = min(
+                        javitasi_ido,
                         hatralevo
                     )
 
-                    allasido_elotte += elotte
-                    allasido_utana += utana
+                    allasido += kieses
+                    ora += kieses
 
-                    ora += javitasi_ido
                 else:
                     ora += 1
 
-    megtakaritott_ido = allasido_elotte - allasido_utana
+    return allasido, meghibasodasok
+
+
+def szimulacio(seed=None):
+
+    rng = random.Random(seed) if seed is not None else random
+
+    # Beruházás előtti működés
+    allasido_elotte, hibak_elotte = uzemi_szimulacio(
+        MEGHIBASODASI_ESELY,
+        JAVITASI_IDO_MIN,
+        JAVITASI_IDO_MAX,
+        rng
+    )
+
+    # Beruházás utáni működés
+    allasido_utana, hibak_utana = uzemi_szimulacio(
+        MEGHIBASODASI_ESELY_UTANA,
+        JAVITASI_IDO_MIN_UTANA,
+        JAVITASI_IDO_MAX_UTANA,
+        rng
+    )
+
+    megtakaritott_ido = (
+        allasido_elotte - allasido_utana
+    )
 
     havi_megtakaritas = (
         megtakaritott_ido * ORANKENTI_VESZTESEG
@@ -58,15 +103,24 @@ def szimulacio(javulas=TELJESITMENYJAVULAS):
 
     return {
         "gepek_szama": GEPEK_SZAMA,
-        "meghibasodasok": meghibasodasok,
+        "meghibasodasok": hibak_elotte,
+        "meghibasodasok_elotte": hibak_elotte,
+        "meghibasodasok_utana": hibak_utana,
         "allasido_elotte": round(allasido_elotte, 2),
         "allasido_utana": round(allasido_utana, 2),
         "megtakaritott_ido": round(megtakaritott_ido, 2),
         "havi_megtakaritas": round(havi_megtakaritas, 2),
-        "teljesitmenyjavulas": javulas,
+        "teljesitmenyjavulas": round(tenyleges_javulas, 2),
         "tenyleges_javulas": round(tenyleges_javulas, 2)
     }
 
 
 if __name__ == "__main__":
-    print(szimulacio())
+
+    eredmeny = szimulacio()
+
+    print("SZIMULÁCIÓS EREDMÉNYEK")
+    print("-" * 45)
+
+    for kulcs, ertek in eredmeny.items():
+        print(f"{kulcs}: {ertek}")

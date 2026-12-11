@@ -11,6 +11,9 @@ import queue
 import csv
 import os
 import paho.mqtt.client as mqtt
+import math
+from subscriber import (adatok_ellenorzese, ismetlodo_uzenet,
+    TOPIC_BERUHAZAS, TOPIC_ELOTTE, TOPIC_UTANA, TOPIC_STATUSZ)
 
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
@@ -23,6 +26,9 @@ EVEK = 5
 adat_sor = queue.Queue()
 havi_eredmenyek = {}
 havi_allasidok = {}
+aktualis_futas = None
+aktiv_statusz_futas = None
+aktiv_publisher = None
 
 # Megjelenés
 ctk.set_appearance_mode("light")
@@ -364,7 +370,7 @@ uzemi_tartalom = ctk.CTkScrollableFrame(uzemi, fg_color=HATTER)
 uzemi_tartalom.pack(fill="both", expand=True)
 uzemi_keret = kartyakeret(uzemi_tartalom, 2)
 kartya(uzemi_keret, "Gépek száma", "gepek", 0, 0)
-kartya(uzemi_keret, "Meghibásodások", "hibak", 0, 1)
+kartya(uzemi_keret, "Hibák előtte / utána", "hibak", 0, 1)
 kartya(uzemi_keret, "Havi állásidő előtte", "elotte", 1, 0)
 kartya(uzemi_keret, "Havi állásidő utána", "utana", 1, 1)
 kartya(uzemi_keret, "Megtakarított idő", "ido", 2, 0)
@@ -391,6 +397,11 @@ ctk.CTkLabel(mqtt_panel, text="MQTT-kommunikáció",
     font=("Segoe UI", 16, "bold"), text_color=SZOVEG).pack(anchor="w", padx=18, pady=(12, 4))
 uzemi_allapot = ctk.CTkLabel(mqtt_panel, text="Kapcsolódás...", text_color=SZURKE)
 uzemi_allapot.pack(anchor="w", padx=18)
+publisher_allapot = ctk.CTkLabel(mqtt_panel, text="Publisher: ismeretlen", text_color=SZURKE)
+publisher_allapot.pack(anchor="w", padx=18)
+uzemi_uzenetek = ctk.CTkLabel(mqtt_panel, text="Üzemi üzenetek: várakozás", text_color=SZURKE)
+uzemi_uzenetek.pack(anchor="w", padx=18)
+uzenet_szamlalo = {TOPIC_ELOTTE: 0, TOPIC_UTANA: 0}
 mqtt_keret = kartyakeret(mqtt_panel, 2)
 kartya(mqtt_keret, "Üzenet késleltetése", "kesleltetes", 0, 0)
 kartya(mqtt_keret, "Szimulált hónap", "honap", 0, 1)
@@ -619,31 +630,43 @@ def naplo_betoltese():
 # MQTT-KOMMUNIKÁCIÓ
 # ==================================
 
-def on_connect(client, userdata, flags,
-               reason_code, properties):
-
+def on_connect(client, userdata, flags, reason_code, properties):
     if reason_code == 0:
-        client.subscribe("gyar/beruhazas", qos=1)
+        client.subscribe([(t, 1) for t in (TOPIC_BERUHAZAS,
+            TOPIC_ELOTTE, TOPIC_UTANA, TOPIC_STATUSZ)])
         adat_sor.put(("allapot", "MQTT-kapcsolat aktív"))
     else:
         adat_sor.put(("allapot", "Kapcsolódási hiba"))
 
 
-def on_disconnect(client, userdata, flags,
-                  reason_code, properties):
-
+def on_disconnect(client, userdata, flags, reason_code, properties):
     adat_sor.put(("allapot", "MQTT-kapcsolat megszakadt"))
 
 
 def on_message(client, userdata, msg):
-
-    adatok = json.loads(msg.payload.decode("utf-8"))
-
-    adatok["kesleltetes"] = (
-        time.time() - adatok["idobelyeg"]
-    ) * 1000
-
-    adat_sor.put(("adat", adatok))
+    try:
+        if msg.topic not in (TOPIC_BERUHAZAS, TOPIC_ELOTTE,
+                             TOPIC_UTANA, TOPIC_STATUSZ):
+            return
+        adatok = json.loads(msg.payload.decode("utf-8"))
+        adatok_ellenorzese(adatok, msg.topic)
+        if msg.topic == TOPIC_STATUSZ:
+            if not isinstance(adatok.get("futas_id"), str) or not adatok["futas_id"].strip():
+                raise ValueError("Hiányzó futásazonosító")
+            adat_sor.put(("publisher", adatok))
+            return
+        if msg.topic == TOPIC_BERUHAZAS:
+            for mezo in ("megtakaritott_ido", "tenyleges_javulas", "teljesitmenyjavulas"):
+                v = adatok[mezo]
+                if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+                    raise ValueError(f"Hibás mező: {mezo}")
+            adatok["meghibasodasok"] = adatok["meghibasodasok_elotte"]
+        if ismetlodo_uzenet(msg.topic, adatok["uzenet_id"]):
+            return
+        adatok["kesleltetes"] = (time.time() - adatok["idobelyeg"]) * 1000
+        adat_sor.put(("adat" if msg.topic == TOPIC_BERUHAZAS else msg.topic, adatok))
+    except (ValueError, KeyError, TypeError, OverflowError) as hiba:
+        print("Hibás MQTT-üzenet:", hiba)
 
 
 # ==================================
@@ -652,6 +675,11 @@ def on_message(client, userdata, msg):
 
 def frissites(adatok):
 
+    global aktualis_futas
+    if aktualis_futas != adatok["futas_id"]:
+        havi_eredmenyek.clear()
+        havi_allasidok.clear()
+        aktualis_futas = adatok["futas_id"]
     honap = adatok["honap"]
     elotte = adatok["allasido_elotte"]
     utana = adatok["allasido_utana"]
@@ -660,6 +688,10 @@ def frissites(adatok):
     havi_allasidok[honap] = (elotte, utana)
 
     honapok = sorted(havi_eredmenyek)[-12:]
+    for regi in list(havi_eredmenyek):
+        if regi not in honapok:
+            del havi_eredmenyek[regi]
+            del havi_allasidok[regi]
 
     havi_atlag = sum(
         havi_eredmenyek[h] for h in honapok
@@ -707,7 +739,7 @@ def frissites(adatok):
 
     # Üzemi adatok
     mezok["gepek"].configure(text=str(adatok["gepek_szama"]))
-    mezok["hibak"].configure(text=str(adatok["meghibasodasok"]))
+    mezok["hibak"].configure(text=f"{adatok['meghibasodasok_elotte']} / {adatok['meghibasodasok_utana']}")
     mezok["javulas"].configure(text=szam(javulas) + "%")
     mezok["kesleltetes"].configure(
         text=szam(adatok["kesleltetes"]) + " ms"
@@ -836,6 +868,7 @@ def frissites(adatok):
 
 
 def ellenorzes():
+    global aktiv_statusz_futas, aktiv_publisher
 
     while not adat_sor.empty():
 
@@ -850,8 +883,20 @@ def ellenorzes():
                 if tartalom.endswith("aktív")
                 else PIROS
             )
-        else:
-            frissites(tartalom)
+            if not tartalom.endswith("aktív"):
+                aktiv_publisher = None
+                publisher_allapot.configure(text="Publisher: ismeretlen", text_color=SZURKE)
+        elif tipus == "publisher":
+            aktiv_statusz_futas = tartalom["futas_id"]
+            aktiv_publisher = tartalom["allapot"]
+            publisher_allapot.configure(text="Publisher: " + aktiv_publisher,
+                text_color=ZOLD if aktiv_publisher == "online" else PIROS)
+        elif tipus in uzenet_szamlalo:
+            uzenet_szamlalo[tipus] += 1
+            uzemi_uzenetek.configure(text=f"Fogadott üzemi üzenetek – előtte: {uzenet_szamlalo[TOPIC_ELOTTE]} | utána: {uzenet_szamlalo[TOPIC_UTANA]}")
+        elif tipus == "adat":
+            if aktiv_statusz_futas is None or tartalom["futas_id"] == aktiv_statusz_futas:
+                frissites(tartalom)
 
     ablak.after(200, ellenorzes)
 
@@ -866,15 +911,9 @@ client.on_connect = on_connect
 client.on_disconnect = on_disconnect
 client.on_message = on_message
 
-try:
-    client.connect("localhost", 1883, 60)
-    client.loop_start()
-except OSError:
-    uzemi_allapot.configure(text="● MQTT-kapcsolódási hiba", text_color=PIROS)
-    allapot.configure(
-        text="● MQTT-kapcsolódási hiba",
-        text_color=PIROS
-    )
+client.reconnect_delay_set(min_delay=1, max_delay=30)
+client.connect_async("localhost", 1883, 60)
+client.loop_start()
 
 
 def bezaras():
