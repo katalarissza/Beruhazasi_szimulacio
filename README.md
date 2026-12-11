@@ -92,6 +92,10 @@ A vizsgálat tartalmazza:
 - Elméleti referencia ellenőrzése
 - Gazdasági kockázatelemzés
 
+![Statisztikai vizsgálat](screenshots/statisztika_1.png)
+
+![Kontrollvizsgálat és gazdasági kockázatok](screenshots/statisztika_2.png)
+
 ### Statisztikai eredmények
 
 | Mutató | Eredmény |
@@ -109,18 +113,25 @@ A vizsgálat tartalmazza:
 
 Az eredmények a választott szimulációs feltételezések mellett értelmezhetők, és nem tekinthetők valós üzemi hatékonyságot igazoló méréseknek.
 
+
 ## Automatizált tesztelés
 
-A rendszerhez 20 sikeresen lefuttatott automatizált egységteszt készült.
+A rendszerhez 20 automatizált egységteszt és egy MQTT-integrációs teszt készült. Mind a 21 teszt sikeresen lefutott.
 
 | Tesztelési terület | Sikeres tesztek |
 |---|---:|
 | Szimuláció | 7/7 |
 | Gazdasági számítások | 4/4 |
 | MQTT-adatfeldolgozás | 9/9 |
-| Összesen | 20/20 |
+| MQTT-integráció | 1/1 |
+| Összesen | 21/21 |
 
-A rendszer külön MQTT-integrációs tesztprogramot is tartalmaz, amely a négy témakör közötti tényleges adatátvitelt és az üzenetek konzisztenciáját ellenőrzi.
+Az integrációs teszt igazolta a négy MQTT-témakör működését, az üzenetazonosítók egyezését és az üzemi adatok konzisztenciáját.
+
+![Automatizált egységtesztek](screenshots/automatizalt_tesztek.png)
+
+![MQTT-integrációs teszt](screenshots/mqtt_integracios_teszt.png)
+
 
 ## Projektfájlok
 
@@ -224,8 +235,6 @@ Az integrációs teszt futtatásához működő MQTT-broker szükséges. A több
 ![Mérési napló](screenshots/meresi_naplo.png)
 
 ### Érzékenységvizsgálat
-
-![Paraméterek](screenshots/erzekenyseg_parameterek.png)
 
 ![Kedvező eset](screenshots/erzekenyseg_kedvezo.png)
 
